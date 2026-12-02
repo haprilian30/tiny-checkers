@@ -111,7 +111,7 @@ def fm(m):
 def POST(p,d):
  q=U.Request(E+p,json.dumps(d).encode(),{'Content-Type':'application/json'})
  return json.load(U.urlopen(q))
-T=2400000;use=0
+T=9000000;use=0
 while 1:
  g=POST('/game',{})
  if g['status']=='done':break
@@ -120,7 +120,8 @@ while 1:
   b=[V.get(c,0) for c in t[0]]
   s=1 if t[1]=='b' else 2
   left=max(8,(g['games']-g['game'])*18+(400-g['plies'])//2)
-  bud=min(20000,max(2000,2*(T-use)//left))
+  bud=min(60000,max(2000,2*(T-use)//left))
+  if g.get('clock_left_ms',9**9)<40000:bud=min(bud,800)
   x=fm(SR(b,s,bud))
   use+=bud-nodes
   lm=g.get('legal_moves') or []
