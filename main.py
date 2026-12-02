@@ -121,7 +121,6 @@ while 1:
   s=1 if t[1]=='b' else 2
   left=max(8,(g['games']-g['game'])*18+(400-g['plies'])//2)
   bud=min(60000,max(2000,2*(T-use)//left))
-  if g.get('clock_left_ms',9**9)<40000:bud=min(bud,800)
   x=fm(SR(b,s,bud))
   use+=bud-nodes
   lm=g.get('legal_moves') or []
