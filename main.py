@@ -67,7 +67,7 @@ def ev(b,s):
  return v if s==1 else -v
 nodes=0
 H=[0]*1024
-def ab(b,s,d,a,be,pl):
+def ab(b,s,d,a,be,pl,nc):
  global nodes
  nodes-=1
  if nodes<0:return ev(b,s)
@@ -78,10 +78,15 @@ def ab(b,s,d,a,be,pl):
   if P.get(x[0]*32+x[1][0]) is None:return ev(b,s)
   d=1
  if len(m)>1:m.sort(key=lambda x:-len(x[1])*9999-H[x[0]*32+x[1][0]])
- v=-99999
+ v=-99999;f=1
  for x in m:
   c=b[:];mk(c,x)
-  w=-ab(c,3-s,d-1,-be,-a,pl+1)
+  q=0 if P.get(x[0]*32+x[1][0]) is not None else nc+1
+  if q>39:w=0
+  elif f:w=-ab(c,3-s,d-1,-be,-a,pl+1,q);f=0
+  else:
+   w=-ab(c,3-s,d-1,-a-1,-a,pl+1,q)
+   if a<w<be:w=-ab(c,3-s,d-1,-be,-a,pl+1,q)
   if w>v:v=w
   if v>a:
    a=v
@@ -89,17 +94,22 @@ def ab(b,s,d,a,be,pl):
     if len(x[1])<2:H[x[0]*32+x[1][0]]+=3
     break
  return v
-def SR(b,s,bud):
+def SR(b,s,bud,nc):
  global nodes
  nodes=bud
  m=G(b,s)
  if len(m)<2:return m[0] if m else (0,[0])
  bst=m[0]
  for d in range(1,24):
-  a=-99999;v0=-99999;c=None
+  a=-99999;v0=-99999;c=None;f=1
   for x in m:
    y=b[:];mk(y,x)
-   w=-ab(y,3-s,d-1,-99999,-a,1)
+   q=0 if P.get(x[0]*32+x[1][0]) is not None else nc+1
+   if q>39:w=0
+   elif f:w=-ab(y,3-s,d-1,-99999,-a,1,q);f=0
+   else:
+    w=-ab(y,3-s,d-1,-a-1,-a,1,q)
+    if a<w:w=-ab(y,3-s,d-1,-99999,-a,1,q)
    if w>v0:v0=w;c=x
    if w>a:a=w
    if nodes<0:break
@@ -125,7 +135,7 @@ while 1:
   s=1 if t[1]=='b' else 2
   left=max(8,(g['games']-g['game'])*18+(400-g['plies'])//2)
   bud=min(60000,max(2000,2*(T-use)//left))
-  x=fm(SR(b,s,bud))
+  x=fm(SR(b,s,bud,int(t[2])))
   use+=bud-nodes
   lm=g.get('legal_moves') or []
   if lm and x not in lm:x=lm[0]
