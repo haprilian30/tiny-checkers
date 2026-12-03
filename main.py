@@ -66,6 +66,7 @@ def ev(b,s):
  v+=v*(24-n)//48
  return v if s==1 else -v
 nodes=0
+H=[0]*1024
 def ab(b,s,d,a,be,pl):
  global nodes
  nodes-=1
@@ -76,14 +77,17 @@ def ab(b,s,d,a,be,pl):
   x=m[0]
   if P.get(x[0]*32+x[1][0]) is None:return ev(b,s)
   d=1
- if len(m)>1:m.sort(key=lambda x:-len(x[1]))
+ if len(m)>1:m.sort(key=lambda x:-len(x[1])*9999-H[x[0]*32+x[1][0]])
  v=-99999
  for x in m:
   c=b[:];mk(c,x)
   w=-ab(c,3-s,d-1,-be,-a,pl+1)
   if w>v:v=w
-  if v>a:a=v
-  if a>=be:break
+  if v>a:
+   a=v
+   if a>=be:
+    if len(x[1])<2:H[x[0]*32+x[1][0]]+=3
+    break
  return v
 def SR(b,s,bud):
  global nodes
@@ -111,7 +115,7 @@ def fm(m):
 def POST(p,d):
  q=U.Request(E+p,json.dumps(d).encode(),{'Content-Type':'application/json'})
  return json.load(U.urlopen(q))
-T=9000000;use=0
+T=12000000;use=0
 while 1:
  g=POST('/game',{})
  if g['status']=='done':break
